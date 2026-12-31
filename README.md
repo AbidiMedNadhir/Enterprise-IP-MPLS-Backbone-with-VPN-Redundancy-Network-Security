@@ -8,7 +8,9 @@
 ![FreeRADIUS](https://img.shields.io/badge/AAA-FreeRADIUS-003D6B?style=for-the-badge)
 ![Ubuntu](https://img.shields.io/badge/OS-Ubuntu_Server-E95420?style=for-the-badge&logo=ubuntu)
 
-*Report on the Design and Deployment of a Secure Network Infrastructure Based on an IP/MPLS Backbone*
+*Design and deployment of a secure multi-site network on an IP/MPLS backbone*
+
+📄 [Full report (French, PDF)](<Report on the Design and Deployment of a Secure Network Infrastructure.pdf>)
 
 </div>
 
@@ -22,6 +24,7 @@
 - [Chapter 3 — Monitoring, AAA & pfSense Security](#-chapter-3--monitoring-aaa--pfsense-security)
 - [Technologies & Protocols](#-technologies--protocols)
 - [Key Achievements](#-key-achievements)
+- [Security Limits & Improvements](#-security-limits--improvements)
 - [References](#-references)
 
 ---
@@ -185,7 +188,7 @@ The Zabbix platform provides real-time supervision of all network devices throug
 ```cisco
 snmp-server group TEKUP v3 auth
 snmp-server user <SNMP_USER> TEKUP v3 auth md5 <AUTH_PASSPHRASE>
-snmp-server host 172.16.220.250 version 3 auth TEKUP
+snmp-server host 172.16.220.250 version 3 auth <SNMP_USER>
 snmp-server enable traps snmp linkdown linkup
 snmp-server enable traps ospf
 snmp-server enable traps config
@@ -313,7 +316,7 @@ Area 11 — configured on all three interfaces:
 
 | Type | Model | Instances |
 |------|-------|-----------|
-| Routers | Cisco C700 | CE11, CE12, CE21, CE22, PE1, PE2, P1, P2 |
+| Routers | Cisco C7200 (GNS3) | CE11, CE12, CE21, CE22, PE1, PE2, P1, P2 |
 | Layer 3 Switch | Cisco 3650-24PS | Fédérateur1, Fédérateur2 |
 | Layer 2 Switch | Cisco 2960-24TT | SW1, SW2, SW3, SW4 |
 
@@ -360,6 +363,22 @@ Area 11 — configured on all three interfaces:
 
 ---
 
+## 🔐 Security Limits & Improvements
+
+This is a lab design. Before any production use, the following points should be changed:
+
+| Lab choice | Recommended for production |
+|---|---|
+| SNMPv3 `authNoPriv` with MD5 | `authPriv` with SHA and AES |
+| Telnet allowed for administrators towards the DMZ | SSH only |
+| 1024-bit RSA keys for SSH | 2048 bits or more |
+| Single pfSense firewall | Two firewalls in high availability (CARP) |
+| RADIUS without message authenticator | `require_message_authenticator = yes` |
+
+All secrets shown in the configurations are replaced by placeholders, and those visible in the report are masked.
+
+---
+
 ## 📚 References
 
 - RFC 3031 — Multiprotocol Label Switching Architecture
@@ -373,6 +392,8 @@ Area 11 — configured on all three interfaces:
 ---
 
 <div align="center">
+
+**Authors:** Mohamed Nadhir Abidi, Moadh Ben Naceur, Mohamed Amine Rhimi
 
 **TEK-UP University — SSIR-4-A — 2025/2026**
 Supervised by **Mr. Tarek HDIJI**
